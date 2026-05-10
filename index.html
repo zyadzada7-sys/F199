@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدي الأذكياء | زياد & محمد</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #d4af37; --bg: #030712; }
+        * { box-sizing: border-box; font-family: 'Cairo', sans-serif; -webkit-tap-highlight-color: transparent; }
+        
+        body { 
+            margin: 0; background: var(--bg); color: white; 
+            display: flex; justify-content: center; align-items: center; 
+            min-height: 100vh; overflow: hidden;
+            /* خلفية اللوجو الشفافة يدوياً */
+            background-image: linear-gradient(rgba(3, 7, 18, 0.9), rgba(3, 7, 18, 0.9)), 
+                              url('https://i.ibb.co/68Xk9vH/1000097723.jpg');
+            background-position: center; background-repeat: no-repeat; background-size: contain;
+        }
+
+        #app { 
+            width: 95%; max-width: 480px; height: 90vh; 
+            border: 2px solid var(--gold); border-radius: 30px; 
+            background: rgba(0,0,0,0.85); backdrop-filter: blur(10px);
+            padding: 20px; position: relative; display: flex; flex-direction: column;
+            box-shadow: 0 0 40px rgba(212,175,55,0.2);
+        }
+
+        .logo-main { width: 130px; height: 130px; border-radius: 50%; border: 3px solid var(--gold); margin: 5px auto; box-shadow: 0 0 20px var(--gold); }
+        
+        .credits-box { margin: 15px 0; line-height: 1.6; border-bottom: 1px solid rgba(212,175,55,0.2); padding-bottom: 10px; }
+        .highlight { color: var(--gold); font-weight: 900; }
+
+        input { width: 100%; padding: 15px; border-radius: 15px; border: 1px solid var(--gold); background: #111; color: #fff; text-align: center; font-size: 1.2rem; margin-bottom: 15px; outline: none; }
+        .btn-action { width: 100%; padding: 18px; background: linear-gradient(45deg, #d4af37, #facc15); border: none; border-radius: 50px; cursor: pointer; font-weight: 900; font-size: 1.4rem; color: #000; box-shadow: 0 5px 15px rgba(212,175,55,0.3); }
+
+        /* منطقة اللعب */
+        .game-status { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; color: var(--gold); font-weight: bold; }
+        .q-area { flex-grow: 1; display: flex; flex-direction: column; justify-content: center; }
+        .opt-grid { display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 15px; }
+        .opt-btn { background: rgba(255,255,255,0.05); border: 1px solid #333; padding: 15px; border-radius: 12px; cursor: pointer; transition: 0.2s; font-weight: 700; font-size: 1.1rem; }
+        
+        .correct { background: #1b4332 !important; border-color: #00ff88 !important; }
+        .wrong { background: #431b1b !important; border-color: #ff4444 !important; }
+
+        /* الشهادة */
+        #cert-box { background: #fff; color: #000; padding: 25px; border: 10px double var(--gold); border-radius: 15px; text-align: center; }
+        .hidden { display: none !important; }
+    </style>
+</head>
+<body>
+
+<div id="app">
+    <div id="intro">
+        <img src="https://i.ibb.co/68Xk9vH/1000097723.jpg" class="logo-main" alt="لوجو محمد">
+        <h1 style="color:var(--gold); margin: 5px 0;">تحدي الأذكياء</h1>
+        <div class="credits-box">
+            <span style="font-size: 0.9rem;">حقوق الملكية:</span> <span class="highlight">زياد عماد</span><br>
+            <span style="font-size: 0.9rem;">أعمال الجرافيك والتصميم:</span> <span class="highlight">محمد شوقي</span>
+        </div>
+        <input type="text" id="playerName" placeholder="اكتب اسمك الثلاثي..." maxlength="25">
+        <button class="btn-action" onclick="startGame()">دخول التحدي ⚡</button>
+    </div>
+
+    <div id="game" class="hidden">
+        <div class="game-status">
+            <div id="lives">❤❤❤❤</div>
+            <div id="timer" style="border: 1px solid var(--gold); padding: 2px 10px; border-radius: 15px;">60</div>
+            <div>النقاط: <span id="score">0</span></div>
+        </div>
+        <div class="q-area">
+            <div id="qText" style="font-size: 1.4rem; font-weight: 900; color: var(--gold); margin-bottom: 20px;"></div>
+            <div id="options" class="opt-grid"></div>
+        </div>
+    </div>
+
+    <div id="result" class="hidden">
+        <div id="cert-box">
+            <img src="https://i.ibb.co/68Xk9vH/1000097723.jpg" style="width:70px; border-radius:50%; border:1px solid #000;">
+            <h2 style="margin:5px 0;">شهادة تميز وتفوق</h2>
+            <p>للبطل المبدع:</p>
+            <h2 id="finalName" style="border-bottom: 2px solid #000; display: inline-block; margin: 5px 0;"></h2>
+            <p>اللقب: <span id="rank" style="font-weight: 900; color: #1b4332;"></span></p>
+            <p style="font-size: 0.8rem; margin-top: 15px; border-top: 1px dashed #ccc; padding-top: 10px;">
+                <b>حقوق الملكية: زياد عماد | تصميم: محمد شوقي</b>
+            </p>
+        </div>
+        <button class="btn-action" style="margin-top:20px;" onclick="location.reload()">إعادة 🔄</button>
+    </div>
+</div>
+
+<script>
+    const bank = [
+        {q:"ما هي عاصمة مصر؟", o:["الإسكندرية","أسوان","القاهرة","الجيزة"], a:2},
+        {q:"أكبر كوكب في المجموعة الشمسية؟", o:["المريخ","المشتري","الأرض","زحل"], a:1},
+        {q:"من هو مكتشف الجاذبية؟", o:["نيوتن","أديسون","أينشتاين","تسلا"], a:0},
+        {q:"كم عدد قارات العالم؟", o:["5","6","7","8"], a:2},
+        {q:"أطول نهر في العالم؟", o:["الأمازون","النيل","الفرات","النيجر"], a:1}
+    ];
+
+    let cur=0, score=0, lives=4, timer, timeLeft=60;
+    const audio = new (window.AudioContext || window.webkitAudioContext)();
+
+    function talk(text) {
+        window.speechSynthesis.cancel();
+        const msg = new SpeechSynthesisUtterance(text);
+        msg.lang = 'ar-SA';
+        window.speechSynthesis.speak(msg);
+    }
+
+    function beep(freq) {
+        const osc = audio.createOscillator(); const g = audio.createGain();
+        osc.type = 'sine'; osc.frequency.setValueAtTime(freq, audio.currentTime);
+        g.gain.setValueAtTime(0.1, audio.currentTime); g.gain.exponentialRampToValueAtTime(0.01, audio.currentTime + 0.2);
+        osc.connect(g); g.connect(audio.destination);
+        osc.start(); osc.stop(audio.currentTime + 0.2);
+    }
+
+    function startGame() {
+        if(!document.getElementById('playerName').value) return alert("اكتب اسمك!");
+        if (audio.state === 'suspended') audio.resume(); // حل مشكلة الصوت في المتصفح
+        talk("مرحباً بك في تحدي الأذكياء");
+        document.getElementById('intro').classList.add('hidden');
+        document.getElementById('game').classList.remove('hidden');
+        render();
+    }
+
+    function render() {
+        if(cur >= bank.length || lives <= 0) return end();
+        timeLeft = 60; document.getElementById('timer').innerText = timeLeft;
+        const q = bank[cur];
+        document.getElementById('qText').innerText = q.q;
+        talk(q.q);
+        const box = document.getElementById('options'); box.innerHTML = '';
+        q.o.forEach((t, i) => {
+            const b = document.createElement('div'); b.className = 'opt-btn'; b.innerText = t;
+            b.onclick = () => check(i); box.appendChild(b);
+        });
+        startClock();
+    }
+
+    function startClock() {
+        clearInterval(timer);
+        timer = setInterval(() => {
+            timeLeft--; document.getElementById('timer').innerText = timeLeft;
+            if(timeLeft <= 0) { lives--; updateUI(); next(); }
+        }, 1000);
+    }
+
+    function check(idx) {
+        clearInterval(timer);
+        const ans = bank[cur].a;
+        const btns = document.getElementsByClassName('opt-btn');
+        if(idx === ans) {
+            btns[idx].classList.add('correct'); score += 20; beep(800); talk("صح");
+        } else {
+            btns[idx].classList.add('wrong'); btns[ans].classList.add('correct'); lives--; beep(200); talk("خطأ");
+        }
+        updateUI();
+        setTimeout(next, 1200);
+    }
+
+    function updateUI() {
+        document.getElementById('score').innerText = score;
+        document.getElementById('lives').innerText = "❤".repeat(Math.max(0, lives));
+    }
+
+    function next() { cur++; render(); }
+
+    function end() {
+        document.getElementById('game').classList.add('hidden');
+        document.getElementById('result').classList.remove('hidden');
+        document.getElementById('finalName').innerText = document.getElementById('playerName').value;
+        document.getElementById('rank').innerText = score >= 80 ? "خبير أسطوري 👑" : "بطل متميز ⭐";
+    }
+</script>
+</body>
+</html>
